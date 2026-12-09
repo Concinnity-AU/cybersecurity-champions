@@ -10,8 +10,9 @@ export const STRINGS = {
   welcomeCta: 'Start the challenge',
   welcomeMeta: '10 challenges · ~90 seconds · Mobile-friendly',
   // Checked 9 Dec 2026 against the NASC Targeting Scams 2025 report (30 Mar
-  // 2026) and the NASC Scams Awareness Week release (25 Aug 2025). Recheck
-  // when the 2026 report comes out (usually March).
+  // 2026): p.4 (combined losses and reports) and p.41 (CALD median loss $750
+  // vs $400 for all Scamwatch reporters). Recheck when the 2026 report comes
+  // out (usually March).
   stats: [
     {
       big: '$2.18B',
@@ -26,10 +27,10 @@ export const STRINGS = {
       sourceUrl: 'https://www.nasc.gov.au/reports-and-publications/targeting-scams',
     },
     {
-      big: '+44%',
-      label: 'more scam-loss reports from people who speak English as a second language (Jan to Jun 2025)',
-      source: 'NASC · Scams Awareness Week 2025',
-      sourceUrl: 'https://www.nasc.gov.au/news/national-anti-scam-centre-calls-for-continued-action-this-scams-awareness-week-as-scam-losses-trend-up-at-174m',
+      big: '+50%',
+      label: 'higher typical loss for scam victims from culturally and linguistically diverse communities ($750 vs $400)',
+      source: 'NASC · Targeting Scams 2025',
+      sourceUrl: 'https://www.nasc.gov.au/reports-and-publications/targeting-scams',
     },
   ],
   correct: 'Spot on',
