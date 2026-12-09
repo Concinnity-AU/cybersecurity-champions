@@ -46,7 +46,7 @@ export const Header = ({ idx, total, score, streak, scoreBump }: HeaderProps) =>
 export const Footer = () => (
   <footer className="ftr">
     <div className="ftr__free">
-      <span className="ftr__free-chip">FREE</span>
+      <span className="ftr__free-chip">Free</span>
       <span>A community program by</span>
     </div>
     <div className="ftr__logos">
@@ -62,38 +62,3 @@ export const Footer = () => (
     <p className="ftr__ack">{STRINGS.fundingAck}</p>
   </footer>
 );
-
-export const Confetti = ({ seed }: { seed: number }) => {
-  const pieces = Array.from({ length: 32 }).map((_, i) => {
-    const left = (Math.sin(seed * 7.1 + i * 1.3) * 0.5 + 0.5) * 100;
-    const delay = (i % 8) * 60;
-    const duration = 1400 + (i % 5) * 220;
-    const colors = [
-      'var(--accent-gold)',
-      'var(--accent-orange)',
-      'var(--accent-red)',
-      'var(--accent-purple)',
-      'var(--accent-green)',
-    ];
-    const c = colors[i % colors.length];
-    const rot = (i * 37) % 360;
-    return (
-      <span
-        key={`${seed}-${i}`}
-        className="confetti__piece"
-        style={{
-          left: `${left}%`,
-          background: c,
-          animationDelay: `${delay}ms`,
-          animationDuration: `${duration}ms`,
-          transform: `rotate(${rot}deg)`,
-        }}
-      />
-    );
-  });
-  return (
-    <div className="confetti" aria-hidden="true" key={seed}>
-      {pieces}
-    </div>
-  );
-};

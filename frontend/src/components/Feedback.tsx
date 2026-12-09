@@ -22,7 +22,7 @@ export const Feedback = ({ isCorrect, tip, caveat, onNext, isLast }: FeedbackPro
             {isCorrect ? STRINGS.correct : STRINGS.incorrect}
           </div>
           <div className="feedback__verdict-sub">
-            {isCorrect ? "That's the right move." : "Here's what to watch for next time."}
+            {isCorrect ? "That's the right move" : "Here's what to watch for next time"}
           </div>
         </div>
       </div>

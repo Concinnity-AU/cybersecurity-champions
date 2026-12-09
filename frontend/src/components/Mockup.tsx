@@ -62,7 +62,7 @@ export const QRGlyph = () => (
   </div>
 );
 
-const PhoneStatusBar = ({ time }: { time: string }) => (
+export const PhoneStatusBar = ({ time }: { time: string }) => (
   <>
     <div className="device__notch" />
     <div className="device__statusbar">
