@@ -48,7 +48,7 @@ export const STRINGS = {
     courseTitle: 'Build your cyber skills',
     // Bridge from the score to the course, keyed by tier band.
     courseBridge: {
-      high: 'Great result. Take the free course to build on what you already know.',
+      high: "You spot scams well. Most people around you don't. The free course shows you how to help family and friends stay safe, which is what a Cybersecurity Champion does.",
       mid: "Think you're cyber safe? There may be more to learn. Take the free Cybersecurity Champions course.",
       low: 'A few simple changes can make a big difference. Start the free course.',
     },

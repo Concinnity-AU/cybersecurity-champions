@@ -1,7 +1,7 @@
 /* Challenge screen — renders one of four types based on challenge.type.
    The picked answer is held locally; parent transitions on the timeout. */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ApiChallenge, PickStrongerMetadata, ScenarioMetadata, SpotItMetadata } from '../lib/types';
 import { Mockup, QRGlyph } from './Mockup';
 import {
@@ -127,6 +127,9 @@ const PasswordBody = ({
 }) => {
   const meta = c.metadata as PickStrongerMetadata;
   const mode = meta.mode || 'string';
+  // Strength bars and hints answer the question, so show them only as
+  // feedback once a pick is made.
+  const revealed = picked !== null;
 
   return (
     <>
@@ -150,10 +153,10 @@ const PasswordBody = ({
                 <>
                   <div className="pwd__card-top">
                     <span className="pwd__letter">{String.fromCharCode(65 + i)}</span>
-                    <PwdMeter value={opt.value || ''} weak={!!opt.weak} />
+                    {revealed && <PwdMeter value={opt.value || ''} weak={!!opt.weak} />}
                   </div>
                   <div className="pwd__value">{opt.value}</div>
-                  <div className="pwd__hint">{opt.hint}</div>
+                  {revealed && <div className="pwd__hint">{opt.hint}</div>}
                 </>
               ) : (
                 <>
@@ -166,7 +169,7 @@ const PasswordBody = ({
                     </div>
                     <div>
                       <div className="approach__name">{opt.person}</div>
-                      <div className="approach__hint">{opt.hint}</div>
+                      {revealed && <div className="approach__hint">{opt.hint}</div>}
                     </div>
                   </div>
                   <p className="approach__line">{opt.line}</p>
@@ -179,6 +182,15 @@ const PasswordBody = ({
     </>
   );
 };
+
+function shuffle<T>(items: T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
 
 const PwdMeter = ({ value, weak }: { value: string; weak: boolean }) => {
   const len = value.length;
@@ -210,6 +222,9 @@ const ScenarioBody = ({
 }) => {
   const meta = c.metadata as ScenarioMetadata;
   const hint = meta.visual_hint;
+  // Shuffle option order per question, so the right answer isn't always in
+  // the same position. Letters follow the shuffled order.
+  const options = useMemo(() => shuffle(c.options), [c.key]);
 
   let topIcon: React.ReactNode = null;
   if (hint === 'incoming_call_waveform') topIcon = <WaveIcon className="scenario__icon" />;
@@ -235,7 +250,7 @@ const ScenarioBody = ({
         <p className="scenario__prompt">{c.prompt}</p>
       </div>
       <div className="scenario__options">
-        {c.options.map((opt, i) => {
+        {options.map((opt, i) => {
           const isPicked = picked?.value === opt.id;
           const lockedRight = isPicked && picked!.isCorrect;
           const lockedWrong = isPicked && !picked!.isCorrect;
