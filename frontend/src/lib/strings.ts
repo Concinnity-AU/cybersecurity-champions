@@ -97,10 +97,12 @@ export const STRINGS = {
     'Every scenario in this challenge is based on real scams reported to Australian authorities.',
   sources: [
     { label: 'Scamwatch · ACCC (scam statistics)', url: 'https://www.scamwatch.gov.au/research-and-resources/scam-statistics' },
-    { label: 'NASC · Targeting Scams report', url: 'https://www.nasc.gov.au/' },
+    { label: 'NASC · Targeting Scams 2025 report', url: 'https://www.nasc.gov.au/reports-and-publications/targeting-scams' },
     { label: 'ASD · Annual Cyber Threat Report', url: 'https://www.cyber.gov.au/about-us/view-all-content/reports-and-statistics' },
     { label: 'Services Australia · myGov scam alerts', url: 'https://www.servicesaustralia.gov.au/scams' },
     { label: 'IDCARE · free identity recovery (1800 595 160)', url: 'https://www.idcare.org/' },
+    { label: 'Hive Systems · password cracking table', url: 'https://www.hivesystems.com/blog/are-your-passwords-in-the-green' },
+    { label: 'FIDO Alliance · passkeys', url: 'https://fidoalliance.org/passkeys/' },
   ],
 } as const;
 
