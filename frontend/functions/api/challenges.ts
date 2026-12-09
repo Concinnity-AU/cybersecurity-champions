@@ -36,6 +36,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
         options: c.options,
         correct_answer: c.correct_answer,
         explanation: c.explanation,
+        caveat: c.caveat,
       })),
     }),
     { status: 200, headers: { 'Content-Type': 'application/json' } },

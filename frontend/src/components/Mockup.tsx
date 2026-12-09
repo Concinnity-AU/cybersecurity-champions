@@ -3,16 +3,37 @@
 
 import type { SpotItMetadata } from '../lib/types';
 
-const BubbleText = ({ text }: { text: string }) => (
+/* Phones underline web addresses in messages, real or fake, so the mockups do
+   too. Matches full URLs and bare domains such as auspost.com.au/track. */
+const LINK_RE = /(https?:\/\/[^\s]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com\.au|gov\.au|org\.au|com|info|net|online|au)(?:\/[^\s]*)?)/gi;
+
+const Linkified = ({ text, linkify }: { text: string; linkify: boolean }) => {
+  if (!linkify) return <>{text}</>;
+  const parts = text.split(LINK_RE);
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 1 ? <span key={i} className="msg__link">{part}</span> : part,
+      )}
+    </>
+  );
+};
+
+const BubbleText = ({ text, linkify = false }: { text: string; linkify?: boolean }) => (
   <>
     {text.split('\n').map((line, i, arr) => (
       <p key={i}>
-        {line}
+        <Linkified text={line} linkify={linkify} />
         {i < arr.length - 1 && <br aria-hidden="true" />}
       </p>
     ))}
   </>
 );
+
+const senderInitial = (sender = '') => {
+  const ch = sender.trim().charAt(0);
+  return /[a-z]/i.test(ch) ? ch.toUpperCase() : '';
+};
 
 export const QRGlyph = () => (
   <div className="qrglyph" aria-label="QR code">
@@ -55,27 +76,33 @@ const PhoneStatusBar = ({ time }: { time: string }) => (
 );
 
 const SMSMockup = ({ data }: { data: SpotItMetadata }) => {
-  const { sender, senderNote, time = '', bubbles = [], verified } = data;
+  // Every SMS gets the same plain header, real or fake: phones don't badge
+  // senders as verified, and scammers can spoof a sender name. People have to
+  // judge the message itself. (`verified` and `senderNote` are ignored here.)
+  const { sender, time = '', bubbles = [] } = data;
+  const initial = senderInitial(sender);
   return (
     <div className="device device--phone">
       <PhoneStatusBar time={time} />
       <div className="sms__header">
         <button className="sms__back" aria-hidden="true">‹</button>
         <div className="sms__senderwrap">
-          <div className={`sms__avatar ${verified ? 'is-verified' : 'is-unknown'}`}>
-            {verified ? '✓' : '?'}
+          <div className="sms__avatar" aria-hidden="true">
+            {initial || (
+              <svg viewBox="0 0 32 32" width="22" height="22">
+                <circle cx="16" cy="12" r="6" fill="currentColor" />
+                <path d="M5 29c1.8-6 6-9 11-9s9.2 3 11 9" fill="currentColor" />
+              </svg>
+            )}
           </div>
-          <div>
-            <div className="sms__sender">{sender}</div>
-            <div className="sms__sub">{senderNote}</div>
-          </div>
+          <div className="sms__sender">{sender}</div>
         </div>
       </div>
       <div className="sms__thread">
-        <div className="sms__time">Today {time}</div>
+        <div className="sms__time">Text Message · Today {time}</div>
         {bubbles.map((b, i) => (
           <div key={i} className="sms__bubble">
-            <BubbleText text={b.text} />
+            <BubbleText text={b.text} linkify />
             {b.qr && <QRGlyph />}
           </div>
         ))}
@@ -109,7 +136,7 @@ const ChatMockup = ({ data }: { data: SpotItMetadata }) => {
         <div className="chat__day">TODAY</div>
         {bubbles.map((b, i) => (
           <div key={i} className="chat__bubble">
-            <BubbleText text={b.text} />
+            <BubbleText text={b.text} linkify />
             <span className="chat__time">{time}</span>
           </div>
         ))}

@@ -30,7 +30,7 @@ export const App = () => {
   const [maxStreak, setMaxStreak] = useState(0);
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [answerLog, setAnswerLog] = useState<AnswerRecord[]>([]);
-  const [feedback, setFeedback] = useState<{ isCorrect: boolean; tip: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ isCorrect: boolean; tip: string; caveat?: string | null } | null>(null);
   const [confettiSeed, setConfettiSeed] = useState(0);
   const [scoreBump, setScoreBump] = useState(0);
   const [completion, setCompletion] = useState<CompleteResponse | null>(null);
@@ -91,7 +91,7 @@ export const App = () => {
     } else {
       setStreak(0);
     }
-    setFeedback({ isCorrect, tip: c.explanation });
+    setFeedback({ isCorrect, tip: c.explanation, caveat: c.caveat });
   };
 
   const next = async () => {
@@ -195,6 +195,7 @@ export const App = () => {
           <Feedback
             isCorrect={feedback.isCorrect}
             tip={feedback.tip}
+            caveat={feedback.caveat}
             onNext={next}
             isLast={idx + 1 >= total}
           />

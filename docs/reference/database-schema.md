@@ -59,6 +59,7 @@ The challenges API joins this table on `language_code`.
 | `prompt` | TEXT | the question text |
 | `options` | TEXT | JSON array of options |
 | `explanation` | TEXT | shown as feedback after answering |
+| `caveat` | TEXT, nullable | optional "but watch out" note shown in an amber box apart from the explanation (migration `0008`). Use it when the right answer has a catch, e.g. a real message you still shouldn't act on directly |
 
 Composite primary key: `(challenge_id, language_code)`.
 

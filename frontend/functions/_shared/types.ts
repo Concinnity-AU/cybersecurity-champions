@@ -27,4 +27,6 @@ export interface DbTranslationRow {
   prompt: string;
   options: string;
   explanation: string;
+  /** Optional 'but watch out' note shown apart from the explanation (migration 0008). */
+  caveat: string | null;
 }

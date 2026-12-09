@@ -194,3 +194,20 @@ yet (propagation/TTL), or the record is wrong.
 # check what the subdomain resolves to
 nslookup cybersecurity.tims.org.au
 ```
+
+## `npm run dev` starts but every request to :8788 hangs (Windows)
+
+**Cause:** Vite listens only on IPv6 `localhost` (`::1`), and `wrangler pages
+dev --proxy 5173` connects to `127.0.0.1`, so the proxy waits forever. Even
+`/api/health` hangs.
+
+**Fix:** build and serve without the proxy:
+
+```sh
+cd frontend
+npx vite build
+npx wrangler pages dev ./dist --port 8789 --ip 127.0.0.1
+```
+
+Then open `http://127.0.0.1:8789`. Rebuild after UI changes; quiz content
+changes in the local D1 show up on the next quiz load.

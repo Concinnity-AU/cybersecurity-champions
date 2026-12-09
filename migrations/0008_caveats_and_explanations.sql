@@ -1,0 +1,45 @@
+-- Adds an optional caveat to translations: a 'but watch out' note shown
+-- apart from the explanation, so the catch in a right answer stands out.
+-- Also tidies every English explanation: no em dashes, shouting capitals or
+-- slogans, and no statistics we can't source. Apply BEFORE deploying the
+-- code that reads t.caveat.
+
+ALTER TABLE challenge_translations ADD COLUMN caveat TEXT;
+
+UPDATE challenge_translations SET explanation = 'myGov doesn''t send links or QR codes by text to log in. If you''re worried about your account, open the myGov app or type my.gov.au yourself. The 24-hour deadline is the giveaway: scammers rush you so you don''t stop to think.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'fake_mygov_sms_01');
+
+UPDATE challenge_translations SET explanation = 'The ATO doesn''t email refunds with ''verify'' links. Refunds go to the bank account it already has on file. Real ATO emails come from addresses ending in .gov.au, not lookalikes with hyphens or .com. If in doubt, log in to myGov yourself and check your messages there.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'fake_ato_email_01');
+
+UPDATE challenge_translations SET explanation = 'Real employers don''t ask for your TFN, licence, Medicare card or bank details before an interview and a signed contract. Together, those are enough to steal your identity. Look the company up on abr.business.gov.au, ask for a video interview, and don''t send ID until you know the employer is real.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'fake_seek_job_01');
+
+UPDATE challenge_translations SET explanation = 'This is the ''Hi Mum'' scam, and it has cost Australian families millions. Before sending money, call your child on the number you already have. If their phone is ''broken'', ring someone who''s with them. It helps to agree on a family code word for real emergencies.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'fake_family_emergency_01');
+
+UPDATE challenge_translations SET explanation = 'This one''s real. It doesn''t ask for payment, personal details or a login, and the link goes to auspost.com.au.', caveat = 'Since the Australia Post data breach, scammers know real customers'' names and addresses, so a fake can look just as genuine. Safest habit: don''t tap links in delivery texts. Open the AusPost app or type auspost.com.au yourself.' WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'real_auspost_sms_01');
+
+UPDATE challenge_translations SET explanation = 'This one''s real. It doesn''t ask you to tap a link or share a code. It asks you to call, and the number matches the one on the back of your card. Messages with links or code requests are the ones to distrust.', caveat = 'Scammers can fake a bank''s name in your messages. Don''t call a number just because it''s in a text: check it matches the back of your card or the bank''s official website first.' WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'real_bank_fraud_sms_01');
+
+UPDATE challenge_translations SET explanation = 'It knows your name and street, but that proves nothing. Those are exactly the details exposed in the Australia Post data breach. The giveaways are the small fee, the 24-hour deadline and a link that isn''t auspost.com.au. Australia Post says it won''t ask for your bank details. To check a parcel, open the AusPost app yourself.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'personalised_parcel_sms_01');
+
+UPDATE challenge_translations SET explanation = 'Woolworths really did cancel online orders after its cyber attack, and scammers copy real news to look believable. Refunds go back to the card you paid with, so you never need to enter card details to get one. The sender isn''t woolworths.com.au, and the deadline is there to rush you. If you''re owed a refund, check your account in the official app.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'fake_order_refund_email_01');
+
+UPDATE challenge_translations SET explanation = 'Call your bank straight away. Banks can sometimes stop or recall a transfer, but only if they hear from you quickly. Then report it at scamwatch.gov.au, change any passwords you shared, and call IDCARE on 1800 595 160 for free help.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'just_been_scammed_01');
+
+UPDATE challenge_translations SET explanation = 'The caller already has your password and triggered the code themselves. Now they need you to read it out so they can get in. Your bank will never ask you to read out a code. A code sent to you is for you only.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'unexpected_2fa_code_01');
+
+UPDATE challenge_translations SET explanation = 'When a friend suddenly asks for money online, assume their account has been taken over until you''ve spoken to them. The scammer can read their old messages, so a question only Lisa would know won''t catch them out. A quick call to Lisa''s usual number will.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'facebook_friend_loan_01');
+
+UPDATE challenge_translations SET explanation = 'A passkey uses your fingerprint, face or device PIN, so there''s no password for a scammer to steal or trick out of you. Google, Apple, Microsoft and many banks support them.', caveat = 'If a site doesn''t offer passkeys, a password plus a text code is still much safer than a password on its own.' WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'passkey_choice_01');
+
+UPDATE challenge_translations SET explanation = 'Fake breach notices follow every big breach, and mentioning real news makes them believable. No genuine company needs your myGov login to protect you, and opening the link can tell scammers your email is active. Go to the company''s website yourself, or call IDCARE on 1800 595 160 for free, confidential help.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'breach_protection_offer_01');
+
+UPDATE challenge_translations SET explanation = 'Banks never ask you to move money to a ''safe account''. Knowing your name, address and phone number proves nothing, because those details may have leaked in a data breach. So can your date of birth. Hang up and call the number on the back of your card. If you''ve already moved money, call your bank straight away.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'safe_account_call_01');
+
+UPDATE challenge_translations SET explanation = 'Voice-cloning tools can copy someone''s voice from a short clip, often taken from social media, so don''t rely on how the voice sounds. Hang up and call your son on his usual number. It helps to agree on a family code word for real emergencies.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'ai_voice_call_01');
+
+UPDATE challenge_translations SET explanation = 'Scammers stick fake QR codes over real ones on parking meters, restaurant tables and posters. You can''t see where a code goes until you''ve scanned it, and a fake payment page is easy to make look right. Pay with the council''s app, at the meter itself, or by typing the council''s website yourself.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'qr_code_parking_01');
+
+UPDATE challenge_translations SET explanation = 'Length matters more than symbols. ''Summer2026!'' follows a pattern that cracking tools try early, so it can fall quickly. Four random words make a long password that''s far harder to crack and easier to remember.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'password_length_vs_complexity_01');
+
+UPDATE challenge_translations SET explanation = 'Swapping ''a'' for ''@'' or ''o'' for ''0'' doesn''t fool cracking tools, because they try those swaps first. A random password from a password manager can''t be guessed, and you only have to remember the manager''s master password.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'password_pattern_01');
+
+UPDATE challenge_translations SET explanation = 'A strong password turns weak if you use it everywhere. When one site is hacked, scammers try the same email and password on banks, email and government services. A password manager gives every account its own password, so a breach at one site doesn''t open the others.', caveat = NULL WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'password_reuse_01');
