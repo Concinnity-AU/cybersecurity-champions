@@ -51,7 +51,7 @@ export const Welcome = ({ onStart }: { onStart: () => void }) => (
       <div className="welcome__formats-title">You'll meet four kinds of challenge</div>
       <ul className="welcome__formats-list">
         <li>
-          <span className="chip chip--purple">Spot It</span> A message lands — scam or legit?
+          <span className="chip chip--purple">Spot It</span> A message lands. Scam or legit?
         </li>
         <li>
           <span className="chip chip--gold">Pick the Stronger</span> Two passwords, side by side.
