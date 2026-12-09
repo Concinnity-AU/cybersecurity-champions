@@ -274,7 +274,7 @@ const ScenarioBody = ({
   );
 };
 
-const ScenarioAttachment = ({
+export const ScenarioAttachment = ({
   hint,
   attachmentData,
 }: {

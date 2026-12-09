@@ -44,3 +44,7 @@ yarn-error.log*
 
 # Test
 coverage/
+
+# Question review sheet (npm run review)
+review/data/
+review/dist/

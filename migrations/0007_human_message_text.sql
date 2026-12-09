@@ -1,0 +1,17 @@
+-- Rewrite message text so the people in it sound like people typing on a
+-- phone (lowercase, short, no em dashes), and bulk scam texts read like real
+-- templated scam SMS. Content only; ids and answers unchanged.
+
+UPDATE challenges SET metadata = '{"presentation":"whatsapp","sender":"+61 4·· ··· 218","senderNote":"Not in contacts","time":"11:04 AM","bubbles":[{"text":"hi mum its me, dropped my phone in the toilet 🤦‍♀️ this is my new number for now can u save it"},{"text":"also need a big favour sorry. cant get into my banking app on this phone and ive got a bill due today. can u transfer $850 and ill pay u back tmrw once its sorted? ill send the details"},{"text":"dont tell dad about the phone pls he''ll go off lol"}]}' WHERE key = 'fake_family_emergency_01';
+
+UPDATE challenges SET metadata = '{"visual_hint":"fb_chat","attachmentData":{"from":"Lisa Nguyen","avatar":"L","avatarColor":"#a35bdc","preview":"hey!! random one sorry but could i borrow $600 til friday? my bank app is being weird and rent comes out today 😩 can u send it to my sisters acc and she''ll pass it on. promise ill pay u back xx","time":"10m"}}' WHERE key = 'facebook_friend_loan_01';
+
+UPDATE challenge_translations SET prompt = 'Your old workmate Lisa sends you this on Facebook Messenger out of the blue. What do you do?' WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'facebook_friend_loan_01');
+
+UPDATE challenge_translations SET prompt = 'You answer a call. The voice sounds exactly like your son, and he''s panicking: "Dad, it''s me. I''ve had a crash and I''m at the police station. They''re saying I need $3,000 for a lawyer right now or they''ll charge me. Please just send it. Don''t tell Mum, she''ll freak." Safest thing to do?' WHERE language_code = 'en' AND challenge_id = (SELECT id FROM challenges WHERE key = 'ai_voice_call_01');
+
+UPDATE challenges SET metadata = '{"presentation":"email","fromName":"FlexiWork Recruitment","fromAddr":"hr@flexiwork-recruitment.online","avatarLetter":"F","avatarColor":"#3a7be0","subject":"Job Offer - Remote Data Entry (Immediate Start)","body":["Hello,","Thank you for your application. We are pleased to inform you that you have been shortlisted for Remote Data Entry position with FlexiWork Solutions.","Pay rate is $45-$60/hr, work from home with flexible hours, start immediately.","To complete your onboarding please reply with below by 5pm tomorrow:\n- TFN\n- Drivers licence (photo front and back)\n- Bank details for payroll\n- Medicare card (photo)","Positions are limited so please respond ASAP to secure your spot."],"sign":["Regards,","Recruitment Team"]}' WHERE key = 'fake_seek_job_01';
+
+UPDATE challenges SET metadata = '{"presentation":"sms","sender":"AusPost","senderNote":"Sender not in your contacts","verified":false,"time":"8:47 AM","bubbles":[{"text":"AusPost: Hi Sam, your parcel for 14 Herries St is on hold (incomplete address). Pay the $1.95 redelivery fee within 24hrs to rebook: https://auspost-redeliver.info/rebook"}]}' WHERE key = 'personalised_parcel_sms_01';
+
+UPDATE challenges SET metadata = '{"presentation":"sms","sender":"myGov","senderNote":"Sender not in your contacts","verified":false,"time":"9:42 AM","bubbles":[{"text":"myGov: Your account has been suspended due to unusual activity. Verify your identity within 24hrs to avoid permanent closure.\n\nTap or scan: https://my-gov-verify-au.com/restore","qr":true}]}' WHERE key = 'fake_mygov_sms_01';
