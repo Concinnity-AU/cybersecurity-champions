@@ -31,8 +31,13 @@ interface Row {
 // Optional: review/data/stats.json = { [key]: { n, correct } } from live answers.
 const statFiles = import.meta.glob('./data/stats.json', { eager: true, import: 'default' });
 const stats = (Object.values(statFiles)[0] || {}) as Record<string, { n: number; correct: number }>;
+const metaFiles = import.meta.glob('./data/meta.json', { eager: true, import: 'default' });
+const meta = (Object.values(metaFiles)[0] || { source: 'local' }) as { source: 'live' | 'local'; at?: string };
+const builtOn = meta.at
+  ? new Date(meta.at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })
+  : '';
 
-// What changed in the batch under review. Update this when reviewing a new batch.
+// What changed in the most recent batch (9 Dec 2026). Update when reviewing a new batch.
 const CHANGES: Record<string, string> = {
   personalised_parcel_sms_01: 'New',
   fake_order_refund_email_01: 'New',
@@ -190,8 +195,9 @@ const App = () => {
             Every explanation was tidied on 9 Dec; amber boxes are the catches shown apart from the green verdict.
           </p>
           <p className="rv-top__note">
-            This is the version in pull request #8 (9 Dec 2026). The four new questions are live; the
-            reworded answers, messages, explanations and catches go live when the PR is merged.
+            {meta.source === 'live'
+              ? `Live version, taken from the quiz database on ${builtOn}. Tags show what changed on 9 Dec 2026; live answer rates are from all completed quizzes.`
+              : `Draft from a local database${builtOn ? ` (${builtOn})` : ''}: may include changes that aren't live yet.`}
           </p>
           <nav className="rv-chips" aria-label="Filter questions">
             {chips.map(([k, label]) => (
