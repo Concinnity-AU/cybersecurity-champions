@@ -9,8 +9,6 @@ them. For the full configuration map (including non-secret vars), see
 | Secret | Lives in | Used for |
 |---|---|---|
 | `TURNSTILE_SECRET` | Cloudflare Pages secret | Server-side verification of Turnstile tokens in `/api/lead`. |
-| `CLOUDFLARE_API_TOKEN` | GitHub Actions secret | Lets CI deploy to Pages. |
-| `CLOUDFLARE_ACCOUNT_ID` | GitHub Actions secret | Identifies the Cloudflare account for CI. |
 
 The Turnstile **site key** is *not* a secret — it's public and committed in
 `wrangler.toml` / set as a CI Variable.
@@ -19,7 +17,7 @@ The Turnstile **site key** is *not* a secret — it's public and committed in
 
 ```sh
 cd frontend
-npx wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions-frontend
+npx wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions
 # paste the secret key when prompted
 ```
 
@@ -46,18 +44,22 @@ works before removing the old key from Cloudflare.
 ## List / delete Pages secrets
 
 ```sh
-npx wrangler pages secret list --project-name=cybersecurity-champions-frontend
-npx wrangler pages secret delete TURNSTILE_SECRET --project-name=cybersecurity-champions-frontend
+npx wrangler pages secret list --project-name=cybersecurity-champions
+npx wrangler pages secret delete TURNSTILE_SECRET --project-name=cybersecurity-champions
 ```
 
-## Rotate the Cloudflare API token
+## Preview secret
 
-1. In the Cloudflare dashboard, create a new API token with **Pages: Edit**
-   permission (scoped to the Concinnity account).
-2. In GitHub → Settings → Secrets and variables → Actions → Secrets, update
-   `CLOUDFLARE_API_TOKEN`.
-3. Re-run the deploy workflow to confirm it still deploys.
-4. Revoke the old token in Cloudflare.
+Previews use Cloudflare's always-pass Turnstile **test** secret on the preview
+environment, so the participant form works on preview links:
+
+```sh
+npx wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions --env preview
+# value: 1x0000000000000000000000000000000AA (Cloudflare's published test secret)
+```
+
+(There's no CI API token any more: Cloudflare builds from the repo through its
+GitHub app.)
 
 ## Local development secrets
 

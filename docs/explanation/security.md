@@ -95,8 +95,8 @@ is a separate boolean defaulting to `false`; the current form always sends
 
 - `TURNSTILE_SECRET` is a Cloudflare Pages **secret**, never committed. The
   public **site key** is the only Turnstile value in the repo.
-- CI auth (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) lives in GitHub
-  Actions secrets.
+- Deploys use Cloudflare's GitHub app (Pages Git integration), so there's no
+  deploy token stored in GitHub.
 - `.dev.vars` and `.env.local` are gitignored.
 
 See [How-to: Manage secrets](../how-to/manage-secrets.md) and

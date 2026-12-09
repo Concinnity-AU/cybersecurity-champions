@@ -18,7 +18,7 @@ directory.
 | `npm run build` | `vite build` | Production SPA build → `dist/`. |
 | `npm run preview` | `vite preview` | Serve the built `dist/` locally to sanity-check the build. |
 | `npm run typecheck` | `tsc --noEmit` | Type-check only. CI runs this and fails on errors — run before committing. |
-| `npm run deploy` | `build` then `wrangler pages deploy dist --project-name=cybersecurity-champions-frontend` | Manual build + deploy. Routine deploys happen via CI on push to `main`. |
+| `npm run deploy` | `build` then `wrangler pages deploy dist --project-name=cybersecurity-champions` | Manual build + deploy. Routine deploys happen via CI on push to `main`. |
 
 ## Database
 

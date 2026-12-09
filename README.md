@@ -99,7 +99,6 @@ Single Cloudflare Pages project. The static SPA *and* the API/landing/OG routes 
 ├── embed/
 │   ├── embed.js               # drop-in script (alternative installation)
 │   └── EMBED_SNIPPET.html     # ★ copy-paste this into Squarespace
-├── .github/workflows/deploy.yml
 ├── _handoff/                  # original Claude Design handoff (reference only)
 └── README.md
 ```
@@ -141,13 +140,13 @@ At <https://dash.cloudflare.com/?to=/:account/turnstile>:
 - Hostnames: `cybersecurity.tims.org.au`, `tims.org.au`, `www.tims.org.au`
 - Save the **site key** and **secret key**.
 
-Put the **site key** in `frontend/wrangler.toml` (`TURNSTILE_SITE_KEY`) and in GitHub Actions vars (see CI section).
+Put the **site key** in `frontend/wrangler.toml` (`TURNSTILE_SITE_KEY`) and `frontend/vite.config.ts` (the production key for Pages builds).
 
 After your first Pages deploy (next section), set the secret:
 
 ```sh
 cd frontend
-npx wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions-frontend
+npx wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions
 ```
 
 ### 4. First deploy + Pages project creation
@@ -157,7 +156,7 @@ cd frontend
 npm run deploy
 ```
 
-The first run creates a Pages project named `cybersecurity-champions-frontend`. Output gives you a `*.pages.dev` URL — test it works.
+The first run creates a Pages project named `cybersecurity-champions`. Output gives you a `*.pages.dev` URL — test it works.
 
 ### 5. Apply schema, seed + migrations to remote D1
 
@@ -171,16 +170,16 @@ npm run db:remote:init
 Because `tims.org.au` is on a non-Cloudflare DNS provider, the wiring is:
 
 **Step A — in the Concinnity Cloudflare dashboard:**
-1. Workers & Pages → `cybersecurity-champions-frontend` → Custom domains → **Set up a custom domain**.
+1. Workers & Pages → `cybersecurity-champions` → Custom domains → **Set up a custom domain**.
 2. Enter `cybersecurity.tims.org.au` → Continue.
-3. Cloudflare gives you a **CNAME target** like `cybersecurity-champions-frontend.pages.dev`. Note it.
+3. Cloudflare gives you a **CNAME target** like `cybersecurity-champions.pages.dev`. Note it.
 
 **Step B — at TIMS's DNS provider:**
 1. Log into the DNS provider where `tims.org.au` is hosted (TIMS will do this part).
 2. Create a new DNS record:
    - **Type:** CNAME
    - **Name / Host:** `cybersecurity`
-   - **Value / Target:** `cybersecurity-champions-frontend.pages.dev`
+   - **Value / Target:** `cybersecurity-champions.pages.dev`
    - **TTL:** automatic / default
 3. Save.
 
@@ -211,14 +210,12 @@ Copy `.dev.vars.example` to `.dev.vars`. Already gitignored. Contains the always
 
 Copy `.env.example`. Build-time Vite vars — see file for details.
 
-### GitHub Actions
+### Deploys (Cloudflare Pages Git integration)
 
-**Secrets** (Settings → Secrets and variables → Actions → Secrets):
-- `CLOUDFLARE_API_TOKEN` — token with Pages Edit perms.
-- `CLOUDFLARE_ACCOUNT_ID`.
-
-**Variables** (same screen, Variables tab):
-- `TURNSTILE_SITE_KEY`, `TRIBAL_HABITS_ENROL_URL`, `WORKSHOP_ENQUIRY_URL`, `SCAMWATCH_SUBSCRIBE_URL`, `PRIMARY_DOMAIN`.
+Cloudflare builds the repo itself; there are no GitHub Actions secrets or
+variables. The course, workshop and Scamwatch URLs and the primary domain use
+the defaults in `frontend/src/lib/config.ts`; the Turnstile site key is set in
+`frontend/vite.config.ts`. See [docs/how-to/deploy.md](docs/how-to/deploy.md).
 
 ## Local development
 
@@ -254,7 +251,7 @@ http://localhost:8788/r/<your-session-id>
 See "One-time Cloudflare setup" above.
 
 ### Subsequent deploys
-Push to `main` — `.github/workflows/deploy.yml` builds and deploys. About 90 seconds.
+Push to `main` and Cloudflare Pages builds and deploys it. Every other branch and pull request gets a preview link. See [docs/how-to/deploy.md](docs/how-to/deploy.md).
 
 ### Running migrations in production
 ```sh
@@ -305,7 +302,7 @@ npx wrangler d1 execute cybersecurity-champions-db --remote --command="SELECT id
 ### Watch live errors
 ```sh
 cd frontend
-npx wrangler pages deployment tail --project-name=cybersecurity-champions-frontend
+npx wrangler pages deployment tail --project-name=cybersecurity-champions
 ```
 
 ## Funnel and attribution
@@ -354,9 +351,9 @@ Still not recorded: per-question progress (where people drop out mid-challenge),
 
 - **"No active challenges" on welcome → start** — run the seed migration; verify with `wrangler d1 execute cybersecurity-champions-db --local --command="SELECT count(*) FROM challenges;"`.
 - **Turnstile widget never resolves on the client** — the page's hostname isn't in the widget's allowed list (Cloudflare dashboard → Turnstile → your widget → Settings → Hostname management). In dev, use the always-passing test keys (`1x0000…AA`).
-- **`/api/lead` returns 403 with "Turnstile verification failed"** — the `TURNSTILE_SECRET` doesn't match the site key. Double-check you're pasting the **Secret key** value from the Turnstile dashboard, not the Site key (both start `0x4AAAAAAA…` — easy to confuse). Re-set with `wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions-frontend` then **redeploy** (see next note).
+- **`/api/lead` returns 403 with "Turnstile verification failed"** — the `TURNSTILE_SECRET` doesn't match the site key. Double-check you're pasting the **Secret key** value from the Turnstile dashboard, not the Site key (both start `0x4AAAAAAA…` — easy to confuse). Re-set with `wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions` then **redeploy** (see next note).
 - **Updated a Pages secret but it didn't take effect** — unlike Workers, Cloudflare **Pages secrets are scoped to a deployment**. Setting a new secret value applies only to *future* deployments. Run `npm run deploy` to push a new deployment that picks it up.
-- **OG image returns 500** — first request is slow (loads the Manrope fonts and TIMS logo from same origin). Check `wrangler pages deployment tail --project-name=cybersecurity-champions-frontend` for `OG render failed`. If satori errors with a font-shape error, double-check the TTFs (not WOFF2) are present in `public/fonts/`.
+- **OG image returns 500** — first request is slow (loads the Manrope fonts and TIMS logo from same origin). Check `wrangler pages deployment tail --project-name=cybersecurity-champions` for `OG render failed`. If satori errors with a font-shape error, double-check the TTFs (not WOFF2) are present in `public/fonts/`.
 - **Iframe doesn't resize on Squarespace** — open browser devtools, look for blocked postMessage. The embed only accepts messages from `https://cybersecurity.tims.org.au` — make sure the iframe `src` matches.
 - **`npm run dev` fails with "wrangler not found"** — run `npm install` in `frontend/`.
 

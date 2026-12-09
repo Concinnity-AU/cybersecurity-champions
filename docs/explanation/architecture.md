@@ -169,8 +169,9 @@ that point social crawlers at that image.
 
 - **Cloudflare resources** (Pages, Functions, D1, Turnstile) live in the
   **Concinnity** account.
-- **The GitHub repo** lives in the Concinnity org and auto-deploys on push to
-  `main` via `.github/workflows/deploy.yml`.
+- **The GitHub repo** lives in the Concinnity org and is connected to the Pages
+  project (Git integration): `main` deploys to production, other branches and
+  pull requests get preview deployments with their own database.
 - **The domain** `tims.org.au` is managed by **TIMS** on a non-Cloudflare DNS
   provider; the `cybersecurity` subdomain is a CNAME to the Pages project. This
   cross-DNS split is the fiddliest part of setup — see

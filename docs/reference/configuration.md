@@ -12,7 +12,7 @@ confuse, so the table headers call out exactly which is which.
 | Pages secret | `wrangler pages secret put` | ❌ no | Functions at runtime (prod) |
 | Local Functions vars | `frontend/.dev.vars` | ❌ no (gitignored) | Functions at runtime (local dev) |
 | Frontend build vars | `frontend/.env.local` | ❌ no (gitignored) | Vite build → baked into SPA |
-| CI build vars/secrets | GitHub Actions settings | ❌ no | `deploy.yml` build & deploy |
+| Build-time values | `vite.config.ts`, `src/lib/config.ts` defaults | ✅ yes | Pages Git builds |
 
 ---
 
@@ -22,7 +22,7 @@ Applied to the deployed Functions. The `[vars]` block is **public** (it ships in
 the deployment config), so never put secrets here.
 
 ```toml
-name = "cybersecurity-champions-frontend"
+name = "cybersecurity-champions"
 compatibility_date = "2024-11-12"
 compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = "./dist"
@@ -51,7 +51,7 @@ TURNSTILE_SITE_KEY = "0x4AAAAAA…"   # public site key — safe to commit
 
 | Secret | Set with | Purpose |
 |---|---|---|
-| `TURNSTILE_SECRET` | `wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions-frontend` | Turnstile **secret** key; verifies tokens server-side in `/api/lead`. |
+| `TURNSTILE_SECRET` | `wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions` | Turnstile **secret** key; verifies tokens server-side in `/api/lead`. |
 
 > Pages secrets are scoped to a deployment — set, then **redeploy** to apply.
 > See [How-to: Manage secrets](../how-to/manage-secrets.md).
@@ -92,26 +92,14 @@ override first, but nothing populates it today — it's a forward-looking hook. 
 | `VITE_SCAMWATCH_SUBSCRIBE_URL` | Scamwatch subscribe URL | "Subscribe to Scamwatch alerts" link on the result screen. |
 | `VITE_PRIMARY_DOMAIN` | `cybersecurity.tims.org.au` | Used for share URL construction client-side. |
 
-## 5. CI — GitHub Actions
+## 5. Builds — Cloudflare Pages Git integration
 
-Set under **Settings → Secrets and variables → Actions** in the GitHub repo.
-
-**Secrets** (Secrets tab):
-
-| Secret | Purpose |
-|---|---|
-| `CLOUDFLARE_API_TOKEN` | Token with Pages **Edit** permission; used by `wrangler-action`. |
-| `CLOUDFLARE_ACCOUNT_ID` | The Concinnity account ID. |
-
-**Variables** (Variables tab) — these feed the Vite build in `deploy.yml`:
-
-| Variable | Purpose |
-|---|---|
-| `TURNSTILE_SITE_KEY` | Baked into the SPA build. |
-| `TRIBAL_HABITS_ENROL_URL` | → `VITE_TRIBAL_HABITS_ENROL_URL` |
-| `WORKSHOP_ENQUIRY_URL` | → `VITE_WORKSHOP_ENQUIRY_URL` |
-| `SCAMWATCH_SUBSCRIBE_URL` | → `VITE_SCAMWATCH_SUBSCRIBE_URL` |
-| `PRIMARY_DOMAIN` | → `VITE_PRIMARY_DOMAIN` |
+Cloudflare builds `frontend/` on every push (`npm run build`, which type-checks
+first). There are no CI secrets or variables. The `VITE_*` values fall back to
+the defaults in `src/lib/config.ts`, which match production; `vite.config.ts`
+sets `VITE_TURNSTILE_SITE_KEY` (real key on `main`, test key on previews).
+Previews get their bindings and vars from `[env.preview]` in `wrangler.toml`.
+See [How-to: Deploy](../how-to/deploy.md).
 
 See [How-to: Deploy](../how-to/deploy.md) for how these flow through the
 workflow.
