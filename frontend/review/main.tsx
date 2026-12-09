@@ -8,6 +8,7 @@ import '../src/styles.css';
 import './review.css';
 import { Mockup } from '../src/components/Mockup';
 import { ScenarioAttachment } from '../src/components/Challenge';
+import { AlertIcon } from '../src/components/Icon';
 import type {
   ApiOption, ChallengeType, PickStrongerMetadata, ScenarioMetadata, SpotItMetadata,
 } from '../src/lib/types';
@@ -24,6 +25,7 @@ interface Row {
   prompt: string;
   options: ApiOption[];
   explanation: string;
+  caveat: string | null;
 }
 
 // Optional: review/data/stats.json = { [key]: { n, correct } } from live answers.
@@ -133,6 +135,15 @@ const Card = ({ r, n }: { r: Row; n: number }) => {
             <h3>Explanation</h3>
             <p>{r.explanation}</p>
           </div>
+          {r.caveat && (
+            <div className="feedback__caveat rv-caveat" role="note">
+              <AlertIcon className="feedback__caveat-icon" />
+              <div>
+                <div className="feedback__caveat-label">But watch out</div>
+                <p>{r.caveat}</p>
+              </div>
+            </div>
+          )}
           <dl className="rv-meta">
             {s && (
               <>
@@ -176,10 +187,11 @@ const App = () => {
             All {rows.length} active questions in the Cybersecurity Champions Challenge, drawn the way
             the quiz shows them, with the right answer ticked and the explanation people see afterwards.
             In the quiz, answer order is shuffled and password hints stay hidden until someone answers.
+            Every explanation was tidied on 9 Dec; amber boxes are the catches shown apart from the green verdict.
           </p>
           <p className="rv-top__note">
             This is the version in pull request #8 (9 Dec 2026). The four new questions are live; the
-            reworded answers and messages go live when the PR is merged.
+            reworded answers, messages, explanations and catches go live when the PR is merged.
           </p>
           <nav className="rv-chips" aria-label="Filter questions">
             {chips.map(([k, label]) => (

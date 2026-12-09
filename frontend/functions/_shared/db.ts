@@ -12,6 +12,7 @@ export interface JoinedChallenge {
   options: unknown;
   correct_answer: string;
   explanation: string;
+  caveat: string | null;
 }
 
 export async function fetchActiveChallenges(
@@ -20,7 +21,7 @@ export async function fetchActiveChallenges(
 ): Promise<JoinedChallenge[]> {
   const stmt = db.prepare(
     `SELECT c.key, c.type, c.category, c.difficulty, c.correct_answer, c.metadata,
-            t.prompt, t.options, t.explanation
+            t.prompt, t.options, t.explanation, t.caveat
        FROM challenges c
        JOIN challenge_translations t
          ON t.challenge_id = c.id
@@ -39,6 +40,7 @@ export async function fetchActiveChallenges(
     prompt: r.prompt,
     options: safeJson(r.options),
     explanation: r.explanation,
+    caveat: r.caveat ?? null,
   }));
 }
 

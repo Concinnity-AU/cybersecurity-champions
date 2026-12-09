@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 const sql = [
   'SELECT c.key, c.type, c.category, c.difficulty, c.correct_answer,',
-  'c.metadata, c.source_note, t.prompt, t.options, t.explanation',
+  'c.metadata, c.source_note, t.prompt, t.options, t.explanation, t.caveat',
   'FROM challenges c JOIN challenge_translations t',
   "ON t.challenge_id = c.id AND t.language_code = 'en'",
   'WHERE c.is_active = 1 ORDER BY c.type, c.difficulty, c.key',

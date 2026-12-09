@@ -78,6 +78,8 @@ export interface ApiChallenge {
   options: ApiOption[];
   correct_answer: string;
   explanation: string;
+  /** Optional 'but watch out' note, shown apart from the explanation. */
+  caveat?: string | null;
 }
 
 export interface ChallengesResponse {
