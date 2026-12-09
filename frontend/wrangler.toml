@@ -21,3 +21,21 @@ TURNSTILE_SITE_KEY = "0x4AAAAAADVycawsagNr1h1u"
 
 # Secrets (set with `wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions-frontend`):
 #   TURNSTILE_SECRET — Cloudflare Turnstile secret key
+
+# --- Preview deployments (every branch and pull request) -------------------
+# Pages uses [env.preview] for preview builds and the top-level settings for
+# production (the `main` branch). Previews get their own database so preview
+# plays never land in TIMS's live figures, and Cloudflare's always-pass
+# Turnstile TEST key (paired with the test secret set on the preview
+# environment) so the participant form works on preview URLs.
+# Content migrations: apply to the preview DB first, review on a preview,
+# then apply to production (see docs/how-to/run-migrations.md).
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "cybersecurity-champions-db-preview"
+database_id = "198842a0-f844-48ff-a101-79889004eb80"
+
+[env.preview.vars]
+PRIMARY_DOMAIN = "cybersecurity.tims.org.au"
+EMBED_PARENT_DOMAINS = "tims.org.au,www.tims.org.au"
+TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
