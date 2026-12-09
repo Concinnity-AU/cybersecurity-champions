@@ -4,11 +4,10 @@ export const STRINGS = {
   // Grant agreement clause 3.2: acknowledge the Commonwealth's support in all
   // published material. Home Affairs hasn't prescribed a form of words.
   fundingAck: 'Supported by the Australian Government through the Department of Home Affairs.',
-  welcomeKicker: 'TIMS × Concinnity · FREE Program',
+  welcomeKicker: 'A free program from TIMS and Concinnity',
   welcomeBody:
     'Ten quick challenges. Real scams reported to Scamwatch, ASD and the NASC. About 90 seconds, and no sign-up needed to play.',
   welcomeCta: 'Start the challenge',
-  welcomeMeta: '10 challenges · ~90 seconds · Mobile-friendly',
   // Checked 9 Dec 2026 against the NASC Targeting Scams 2025 report (30 Mar
   // 2026): p.4 (combined losses and reports) and p.41 (CALD median loss $750
   // vs $400 for all Scamwatch reporters). Recheck when the 2026 report comes
@@ -37,7 +36,7 @@ export const STRINGS = {
   incorrect: 'Not quite',
   nextLabel: 'Next',
   scoreLabel: 'Score',
-  streakLabel: (n: number) => `${n} in a row!`,
+  streakLabel: (n: number) => `${n} in a row`,
   tiers: [
     { min: 0, key: 'learner', title: 'Cyber Learner', blurb: 'A great start. Every Champion begins right here.', color: 'var(--accent-orange)' },
     { min: 4, key: 'aware', title: 'Cyber Aware', blurb: "You spot most tricks. A little polish and you're a Defender.", color: 'var(--accent-gold)' },
@@ -48,7 +47,7 @@ export const STRINGS = {
   result: {
     kicker: 'Challenge complete',
     scored: (score: number, total: number) => `You scored ${score}/${total}`,
-    courseKicker: 'FREE online course',
+    courseKicker: 'Free online course',
     courseTitle: 'Build your cyber skills',
     // Bridge from the score to the course, keyed by tier band.
     courseBridge: {
@@ -85,12 +84,12 @@ export const STRINGS = {
     // "Challenge them" share block.
     shareScore: (score: number, total: number, tier: string) => `You scored ${score}/${total}: ${tier}`,
     shareTitle: 'Think someone you know can beat your score?',
-    shareCta: 'Challenge them.',
+    shareCta: 'Challenge them',
     shareText: (score: number, total: number, tier: string) =>
       `I scored ${score}/${total} (${tier}) on the Cybersecurity Champions Challenge. Think you can beat me? It's free and takes 90 seconds.`,
     shareNative: 'Share',
     shareCopy: 'Copy link',
-    shareCopied: 'Link copied!',
+    shareCopied: 'Link copied',
     shareX: 'Post on X',
   },
   sourcesIntro:

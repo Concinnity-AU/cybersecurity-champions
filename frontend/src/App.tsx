@@ -7,7 +7,7 @@ import { Welcome } from './components/Welcome';
 import { Challenge } from './components/Challenge';
 import { Feedback } from './components/Feedback';
 import { Result } from './components/Result';
-import { Header, Footer, Confetti } from './components/Chrome';
+import { Header, Footer } from './components/Chrome';
 import { fetchChallenges, postComplete, postStart } from './lib/api';
 import { getAttribution } from './lib/attribution';
 import { isEmbedded } from './lib/config';
@@ -31,7 +31,6 @@ export const App = () => {
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [answerLog, setAnswerLog] = useState<AnswerRecord[]>([]);
   const [feedback, setFeedback] = useState<{ isCorrect: boolean; tip: string; caveat?: string | null } | null>(null);
-  const [confettiSeed, setConfettiSeed] = useState(0);
   const [scoreBump, setScoreBump] = useState(0);
   const [completion, setCompletion] = useState<CompleteResponse | null>(null);
   const [startTime, setStartTime] = useState<number>(0);
@@ -84,7 +83,6 @@ export const App = () => {
       setScoreBump((n) => n + 1);
       setStreak((s) => {
         const ns = s + 1;
-        if (ns >= 3) setConfettiSeed((cs) => cs + 1);
         setMaxStreak((m) => Math.max(m, ns));
         return ns;
       });
@@ -201,7 +199,6 @@ export const App = () => {
           />
         )}
 
-        {confettiSeed > 0 && <Confetti seed={confettiSeed} />}
 
         <Footer />
       </div>
