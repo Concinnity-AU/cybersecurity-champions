@@ -12,6 +12,31 @@ Existing files:
 | `0002_seed_challenges.sql` | Seed: challenges + `en` translations. |
 | `0003_attribution_and_funnel.sql` | Adds `sessions` and `events` tables; adds `session_id`, `utm_content`, `referrer` to `leads`; new indexes. **Apply once** — its `ALTER TABLE ADD COLUMN` statements fail if re-run. |
 | `0004_share_referrals.sql` | Adds `shared_by` to `sessions` (participant share referrals) plus an index. **Apply once.** |
+| `0005_breach_questions.sql` | Four breach-era questions; AusPost explanation; Summer2026!. Applied Dec 2026. |
+| `0006_balance_answer_options.sql` | Rebalanced multiple-choice wording. |
+| `0007_human_message_text.sql` | Scam messages rewritten to sound like real people typing. |
+| `0008_caveats_and_explanations.sql` | Adds `challenge_translations.caveat` (**apply once**, before code that reads it); tidies every explanation. |
+
+## Two databases: preview and production
+
+| Database | Used by |
+|---|---|
+| `cybersecurity-champions-db` | Production (`cybersecurity.tims.org.au`, the `main` branch) |
+| `cybersecurity-champions-db-preview` | Every preview deployment (branches and pull requests), see `[env.preview]` in `frontend/wrangler.toml` |
+
+Apply every new migration to **both**, preview first:
+
+```sh
+# 1. local, then play it with `npm run review` or the local dev server
+npx wrangler d1 execute cybersecurity-champions-db --local --file=../migrations/NNNN_name.sql
+# 2. preview database, then review it on the pull request's preview link
+npx wrangler d1 execute cybersecurity-champions-db-preview --remote --file=../migrations/NNNN_name.sql
+# 3. production, once approved
+npx wrangler d1 execute cybersecurity-champions-db --remote --file=../migrations/NNNN_name.sql
+```
+
+The preview database holds no real participant data, so it's safe to share
+preview links and to reset it (re-run 0001 onwards) if it gets messy.
 
 All commands run from `frontend/`.
 
