@@ -9,7 +9,7 @@ Stream real-time logs (including `console.*` from Functions and uncaught
 errors):
 
 ```sh
-npx wrangler pages deployment tail --project-name=cybersecurity-champions-frontend
+npx wrangler pages deployment tail --project-name=cybersecurity-champions
 ```
 
 Leave this running while you reproduce an issue in the browser. Useful markers
@@ -71,9 +71,10 @@ npx wrangler d1 execute cybersecurity-champions-db --local \
 
 ## Check CI / build status
 
-Build or typecheck failures surface in the GitHub Actions tab (the `Deploy`
-workflow). The `Typecheck` step fails the build before deploy on any TS error —
-run `npm run typecheck` locally to reproduce.
+Build or typecheck failures show as a failed **Cloudflare Pages** check on the
+commit or pull request, and under Workers & Pages → `cybersecurity-champions` →
+Deployments. `npm run build` type-checks first, so any TS error fails the build;
+run `npm run build` locally to reproduce.
 
 ## Common issues
 

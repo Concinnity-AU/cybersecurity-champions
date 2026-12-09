@@ -51,7 +51,7 @@ key got pasted where the secret should be (both start `0x4AAAAAAA…`).
 deployment-scoped):
 
 ```sh
-npx wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions-frontend
+npx wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions
 npm run deploy
 ```
 
@@ -82,7 +82,7 @@ files (satori needs the Manrope **`.ttf`** files — not WOFF2 — in
 **Fix:** check logs for `OG render failed`:
 
 ```sh
-npx wrangler pages deployment tail --project-name=cybersecurity-champions-frontend
+npx wrangler pages deployment tail --project-name=cybersecurity-champions
 ```
 
 Confirm `public/fonts/Manrope-*.ttf` exist and are committed. If satori reports a
@@ -171,13 +171,15 @@ npm run typecheck
 
 ---
 
-## CI deploy fails at the Deploy step (auth)
+## A Pages build fails
 
-**Cause:** invalid/expired `CLOUDFLARE_API_TOKEN`, or wrong
-`CLOUDFLARE_ACCOUNT_ID`.
+**Cause:** usually a type error (`npm run build` runs `tsc --noEmit` first) or a
+dependency problem.
 
-**Fix:** rotate/refresh the token (Pages: Edit permission) and update the GitHub
-Actions secrets. See [How-to: Manage secrets](how-to/manage-secrets.md).
+**Fix:** open the failed deployment under Workers & Pages →
+`cybersecurity-champions` → Deployments → View details for the build log, or
+select **Details** on the failed Cloudflare check in the pull request. Run
+`npm run build` locally to reproduce.
 
 ---
 
@@ -187,7 +189,7 @@ Actions secrets. See [How-to: Manage secrets](how-to/manage-secrets.md).
 yet (propagation/TTL), or the record is wrong.
 
 **Fix:** confirm the `cybersecurity` CNAME points at
-`cybersecurity-champions-frontend.pages.dev`, then wait out the TTL. See
+`cybersecurity-champions.pages.dev`, then wait out the TTL. See
 [Tutorial: Production setup](tutorials/production-setup.md).
 
 ```sh

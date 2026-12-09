@@ -1,69 +1,71 @@
 # How-to: Deploy
 
-There are two ways to deploy: **automatic** (push to `main`, the normal path)
-and **manual** (wrangler from your machine, for one-offs).
+The site is a Cloudflare Pages project **connected to this GitHub repo**
+(Pages Git integration), like our other projects. Cloudflare builds and deploys
+every push itself:
 
-First-time setup (creating the Pages project, D1, domain) is a separate,
-one-time process — see [Tutorial: Production setup](../tutorials/production-setup.md).
+- **Push to `main`** → production deploy to `cybersecurity.tims.org.au`.
+- **Push any other branch, or open a pull request** → a preview deploy with its
+  own link. Cloudflare adds a status check and a comment with the link to the PR.
 
-> **Database changes go first.** CI deploys code only — it never runs
-> migrations. If your change depends on a new migration, apply it to production
-> **before** pushing (see [How-to: Run migrations](run-migrations.md)). In
-> particular, `0003_attribution_and_funnel.sql` must be applied before the
-> attribution/funnel release, or `/api/lead` sign-ups fail.
+There's no GitHub Actions deploy any more (it was removed in Dec 2026 when the
+project moved from Direct Upload to Git integration; see the history note
+below).
 
-## Automatic deploy (the normal path)
+> **Database changes go first.** Builds deploy code only; they never run
+> migrations. Apply a new migration to the **preview** database, review it on
+> the PR's preview link, then apply it to **production before merging** (see
+> [How-to: Run migrations](run-migrations.md)).
 
-Push to `main`. The workflow `.github/workflows/deploy.yml` builds and deploys to
-Cloudflare Pages. Takes ~90 seconds.
+## The Pages project
+
+| Setting | Value |
+|---|---|
+| Project | `cybersecurity-champions` (Concinnity Cloudflare account) |
+| Repo / production branch | `Concinnity-AU/cybersecurity-champions`, `main` |
+| Root directory | `frontend` |
+| Build command / output | `npm run build` / `dist` |
+| Node | 20 (`frontend/.node-version`) |
+| Bindings and vars | `frontend/wrangler.toml`: top level is production, `[env.preview]` is previews |
+| Secrets | `TURNSTILE_SECRET` on production (real) and preview (Turnstile test secret) |
+
+Production uses the D1 database `cybersecurity-champions-db`. Previews use
+`cybersecurity-champions-db-preview`, so preview plays never reach TIMS's live
+figures, and Turnstile test keys, so the participant form works on preview
+links. `vite.config.ts` picks the Turnstile site key: real on `main`, test on
+previews.
+
+## Normal path
 
 ```sh
-git switch main
-git pull
-# merge your work into main, then:
-git push
+git switch -c feat/my-change
+# ...work, commit...
+git push -u origin feat/my-change
+gh pr create        # Cloudflare comments the preview link on the PR
+# review on the preview link, then merge: main deploys to production
 ```
 
-What the workflow does:
-
-1. Checks out the repo and sets up Node 20 with npm cache.
-2. `npm ci` in `frontend/`.
-3. `npm run typecheck` — **fails the build on type errors**.
-4. `npm run build` with the `VITE_*` build vars injected from GitHub Actions
-   **Variables**.
-5. Deploys `dist/` to the `cybersecurity-champions-frontend` Pages project on
-   the `main` branch, authenticating with the `CLOUDFLARE_API_TOKEN` /
-   `CLOUDFLARE_ACCOUNT_ID` **Secrets**.
-
-`workflow_dispatch` is enabled, so you can also trigger it manually from the
-GitHub Actions tab without a new commit.
-
-> Concurrency is set to **not** cancel in-progress deploys
-> (`cancel-in-progress: false`), so overlapping pushes queue rather than abort
-> mid-deploy.
-
-The build vars and secrets are listed in
-[Reference: Configuration](../reference/configuration.md).
+A production build takes a couple of minutes. Watch it under Workers & Pages →
+`cybersecurity-champions` → Deployments, or on the commit's status check in
+GitHub.
 
 ## Manual deploy (one-off)
 
-From your machine, when you need to push a build without going through CI:
+Rarely needed. From `frontend/`:
 
 ```sh
-cd frontend
-npm run deploy   # = npm run build && wrangler pages deploy dist --project-name=cybersecurity-champions-frontend
+npm run deploy   # = npm run build && wrangler pages deploy dist --project-name=cybersecurity-champions
 ```
 
-You must be logged in (`npx wrangler login`). Note that a manual `npm run build`
-uses your **local** `.env.local` vars, not the CI Variables — so prefer CI for
-anything that needs the canonical production build vars.
+You must be logged in (`npx wrangler login`). A manual build uses your local
+`.env.local` vars, so prefer a push for anything going to production.
 
 ## When you must redeploy even without code changes
 
-Cloudflare **Pages secrets are scoped to a deployment**. If you change
-`TURNSTILE_SECRET` (or any secret), it only takes effect on the *next*
-deployment. After setting a secret, trigger a deploy (push, re-run the workflow,
-or `npm run deploy`). See [How-to: Manage secrets](../how-to/manage-secrets.md).
+Cloudflare **Pages secrets apply to new deployments only**. After changing
+`TURNSTILE_SECRET` (or any secret), trigger a deploy: push a commit, or use
+**Retry deployment** on the latest production deployment in the dashboard. See
+[How-to: Manage secrets](manage-secrets.md).
 
 ## Verify a deploy
 
@@ -78,7 +80,16 @@ To watch for runtime errors live, see
 
 ## Rolling back
 
-In the Cloudflare dashboard → Workers & Pages → `cybersecurity-champions-frontend`
-→ Deployments, you can promote a previous deployment to roll back the SPA +
-Functions quickly. Note this does **not** roll back database changes — handle
-those separately via a corrective migration.
+In the Cloudflare dashboard → Workers & Pages → `cybersecurity-champions` →
+Deployments, promote a previous production deployment to roll back the SPA and
+Functions. This does **not** roll back database changes; handle those with a
+corrective migration.
+
+## History
+
+Until 9 Dec 2026 the site ran on a **Direct Upload** project,
+`cybersecurity-champions-frontend`, deployed by `.github/workflows/deploy.yml`.
+Cloudflare can't convert Direct Upload projects to Git integration, so a new
+project took over the custom domain (DNS CNAME `cybersecurity` →
+`cybersecurity-champions.pages.dev`, managed by TIMS). The old project was kept
+briefly for rollback.

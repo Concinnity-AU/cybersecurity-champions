@@ -61,7 +61,7 @@ At <https://dash.cloudflare.com/?to=/:account/turnstile>:
 Put the **site key** in:
 
 - `frontend/wrangler.toml` → `[vars] TURNSTILE_SITE_KEY`
-- GitHub Actions → Variables → `TURNSTILE_SITE_KEY` (for the build; see
+- `frontend/vite.config.ts` (the production key for Pages builds; see
   [How-to: Deploy](../how-to/deploy.md))
 
 The **secret key** is set after the first deploy (step 5).
@@ -73,14 +73,14 @@ npm run deploy
 ```
 
 The first run creates a Pages project named
-`cybersecurity-champions-frontend` and prints a `*.pages.dev` URL. Open it — the
+`cybersecurity-champions` and prints a `*.pages.dev` URL. Open it — the
 welcome screen should load (the API will error until you seed the DB in step
 6).
 
 ### 5. Set the Turnstile secret
 
 ```sh
-npx wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions-frontend
+npx wrangler pages secret put TURNSTILE_SECRET --project-name=cybersecurity-champions
 ```
 
 Paste the **secret key** when prompted.
@@ -107,11 +107,11 @@ dashboards.
 
 **A. In the Concinnity Cloudflare dashboard:**
 
-1. Workers & Pages → `cybersecurity-champions-frontend` → Custom domains →
+1. Workers & Pages → `cybersecurity-champions` → Custom domains →
    **Set up a custom domain**.
 2. Enter `cybersecurity.tims.org.au` → Continue.
 3. Cloudflare gives you a **CNAME target** like
-   `cybersecurity-champions-frontend.pages.dev`. Note it.
+   `cybersecurity-champions.pages.dev`. Note it.
 
 **B. At TIMS's DNS provider** (TIMS does this part):
 
@@ -121,7 +121,7 @@ Create a DNS record:
 |---|---|
 | Type | `CNAME` |
 | Name / Host | `cybersecurity` |
-| Value / Target | `cybersecurity-champions-frontend.pages.dev` |
+| Value / Target | `cybersecurity-champions.pages.dev` |
 | TTL | automatic / default |
 
 **C. Back in Cloudflare:**

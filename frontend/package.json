@@ -1,5 +1,5 @@
 {
-  "name": "cybersecurity-champions-frontend",
+  "name": "cybersecurity-champions",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -7,9 +7,9 @@
     "dev:vite": "vite",
     "dev:wrangler": "wait-on tcp:5173 && wrangler pages dev --proxy 5173 --port 8788",
     "dev": "concurrently -k -n vite,cf -c blue,yellow \"npm:dev:vite\" \"npm:dev:wrangler\"",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name=cybersecurity-champions-frontend",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=cybersecurity-champions",
     "typecheck": "tsc --noEmit",
     "review": "node scripts/review-data.mjs && vite build --config review/vite.config.ts && node scripts/review-inline.mjs",
     "review:live": "node scripts/review-data.mjs --remote && vite build --config review/vite.config.ts && node scripts/review-inline.mjs",
