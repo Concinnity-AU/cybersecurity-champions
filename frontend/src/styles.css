@@ -191,7 +191,8 @@ html.is-embed .cc-shell {
    is the "spotting" mark: the headline on the welcome screen and the red
    flags in the example message. Use it nowhere else. */
 .hl {
-  background: linear-gradient(transparent 56%, rgba(255,192,35,.62) 56%, rgba(255,192,35,.62) 94%, transparent 94%);
+  /* Full-height band, like a real highlighter pen across the letters */
+  background: linear-gradient(transparent 12%, rgba(255,192,35,.45) 12%, rgba(255,192,35,.45) 96%, transparent 96%);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   padding: 0 2px;
@@ -199,6 +200,8 @@ html.is-embed .cc-shell {
   color: inherit;
 }
 .welcome__title .hl { color: var(--tims-purple); }
+/* Keep links readable on the gold band (4.5:1+) */
+.hl .msg__link { color: #0858b5; }
 
 /* Example message: the screen's one rich moment */
 .welcome__preview { margin: 0; display: grid; gap: 12px; justify-items: center; }
