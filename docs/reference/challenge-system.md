@@ -78,6 +78,22 @@ counts):
 The algorithm degrades gracefully: if a bucket is empty or small, it takes what
 it can and tops up from the rest of the pool rather than failing.
 
+## Avoiding answer giveaways
+
+The quiz should test the message, not the styling. The UI enforces this:
+
+- **SMS mockups** (`Mockup.tsx`) give every sender the same plain header (grey
+  initial, sender name). `verified` and `senderNote` in SMS metadata are
+  ignored, because phones don't badge senders as verified and sender names can
+  be spoofed. WhatsApp mockups still show `senderNote` ("Not in contacts"),
+  because WhatsApp really does show that.
+- **Links** in SMS and chat bubbles are underlined, real or fake.
+- **Pick the stronger:** strength bars and hints appear only after answering.
+- **Scenario and real-or-AI options** are shuffled on each load, so the
+  correct id's position is random. When writing options, keep them a similar
+  length and tone; the right answer shouldn't be the longest or the only
+  specific one (see migration `0006`).
+
 ## How a play flows through the system
 
 1. SPA calls `GET /api/challenges?count=10` → gets a `session_id` + ordered
